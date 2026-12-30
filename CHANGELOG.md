@@ -8,6 +8,9 @@
   a value. The kind's version 2.
 - Sandbox tools: the agents' tools over sandboxes come from a set, as Pi Roam's own do. A place switches single tools off,
   sets them differently or takes them out (Settings → Things → Agent tools).
+- Base disks, for plugins' server code (`badlogic-gondolin/base`): a sandbox can start from a copy of a disk saved with
+  Gondolin instead of the plugin's image, as an account other than root, and
+  only read from its allowed hosts. Other sandboxes notice nothing.
 
 ### Changed
 

@@ -36,6 +36,7 @@ import { givesTo, piEnvDaemons, ServerRuntime } from "@earendil-works/pi-roam/v1
 import { machineAvailable } from "@earendil-works/pi-roam/v1/server/environments";
 import { Secrets, withSecret } from "@earendil-works/pi-roam/v1/server/secrets";
 import { backendOf, THIS_HOST } from "./backend.ts";
+import { SandboxBases } from "./base.ts";
 import { Sandbox, SandboxId, SettingsChange, TRY_IT, TryItResult } from "./contract.ts";
 import { findDaemon, type GuestArch, stagedDaemon } from "./daemon.ts";
 import { guestArchOf, IMAGE_BASE_URL, IMAGE_RELEASES, SandboxImage } from "./image.ts";
@@ -115,6 +116,7 @@ export function serveRuntime(host: FacetHost<PiRoamPrincipal>): void {
 	host.serve(GondolinRuntime, (_params, self) => {
 		const runtime = self.registry(ServerRuntime);
 		const store = self.get(GondolinStore, {});
+		const bases = self.get(SandboxBases, {});
 		// The object's own context while it is live: what VM states are written and agents' Work is followed under.
 		const live = Promise.withResolvers<Ctx<PiRoamPrincipal>>();
 		const tickets = new Map<string, Ticket>();
@@ -141,7 +143,8 @@ export function serveRuntime(host: FacetHost<PiRoamPrincipal>): void {
 					ctx,
 				);
 			}
-			return { settings, mounts, secrets, label: `pi-roam sandbox ${sandbox}` };
+			const base = (await bases.bases.get(sandbox, ctx))?.base ?? null;
+			return { settings, mounts, secrets, base, label: `pi-roam sandbox ${sandbox}` };
 		};
 		const image = new SandboxImage({
 			builder: gondolin,

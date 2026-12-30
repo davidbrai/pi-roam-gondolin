@@ -24,6 +24,7 @@ import {
 	reconnectMachine,
 } from "@earendil-works/pi-roam/v1/server/environments";
 import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
+import { SandboxBases } from "./base.ts";
 import { Sandbox, type SandboxId, type SettingsChange } from "./contract.ts";
 import { messages } from "./messages.ts";
 import { GondolinRuntime } from "./runtime.ts";
@@ -95,6 +96,7 @@ export function serveSandbox(host: FacetHost<PiRoamPrincipal>): void {
 				await vault.remove({ thing, token }, ctx).catch(() => {});
 			}
 			await store.clear({ sandbox: thing }, ctx);
+			await (await ctx.get(SandboxBases, {})).clear({ sandbox: thing }, ctx);
 		},
 	});
 }

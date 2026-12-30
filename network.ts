@@ -16,6 +16,7 @@ export type HookMaker = (options: {
 	readonly allowedHosts: string[];
 	readonly secrets: Record<string, { readonly hosts: string[]; readonly value: string }>;
 	readonly blockInternalRanges: boolean;
+	readonly isRequestAllowed?: NonNullable<VMOptions["httpHooks"]>["isRequestAllowed"];
 }) => { readonly httpHooks: NonNullable<VMOptions["httpHooks"]>; readonly env: Record<string, string> };
 
 /** A VM's network policy: its hooks, the guest's environment (secrets' placeholders), and the list it allows. */
@@ -30,17 +31,32 @@ const MADE = new WeakSet<object>();
 
 /**
  * The policy allowing `allowedHosts` (none: `DENY_ALL_HOST` alone), with `secrets` (values by name, each for its
- * hosts), internal addresses blocked.
+ * hosts), internal addresses blocked. `readOnly`: only requests that read (`reads`).
  */
 export function policyOf(
 	createHttpHooks: HookMaker,
 	allowedHosts: readonly string[],
 	secrets: Record<string, { readonly hosts: string[]; readonly value: string }> = {},
+	readOnly = false,
 ): Policy {
 	const list = allowedHosts.length === 0 ? [DENY_ALL_HOST] : [...allowedHosts];
-	const { httpHooks, env } = createHttpHooks({ allowedHosts: list, secrets, blockInternalRanges: true });
+	const { httpHooks, env } = createHttpHooks({
+		allowedHosts: list,
+		secrets,
+		blockInternalRanges: true,
+		...(readOnly ? { isRequestAllowed: ({ method, url }) => reads(method, new URL(url)) } : {}),
+	});
 	MADE.add(httpHooks);
 	return { httpHooks, env, allowedHosts: list };
+}
+
+/** The hosts git fetches from by posting: any other host would take what is posted to a path of that name. */
+const GIT_HOSTS = new Set(["github.com", "gitlab.com"]);
+
+/** Whether a request only reads: GET, HEAD, and git's fetch, which posts what it has to `<repository>/git-upload-pack`. */
+export function reads(method: string, url: URL): boolean {
+	if (method === "GET" || method === "HEAD") return true;
+	return method === "POST" && GIT_HOSTS.has(url.hostname) && url.pathname.endsWith("/git-upload-pack");
 }
 
 /** `options` for `VM.create`, refused unless they carry hooks of `policyOf` and keep the VM's network device. */

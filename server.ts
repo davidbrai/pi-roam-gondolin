@@ -5,6 +5,7 @@ import { contribute, defineFacet } from "@earendil-works/pi-roam/v1";
 import { switchesValue } from "@earendil-works/pi-roam/v1/harness";
 import { MachineHosts } from "@earendil-works/pi-roam/v1/server/environments";
 import { serveToolSwitches } from "@earendil-works/pi-roam/v1/server/harness";
+import { serveBases } from "./base.ts";
 import { sandboxConnector } from "./connector.ts";
 import { SANDBOX_SWITCHES, SandboxToolsKind } from "./contract.ts";
 import { serveDrafts } from "./drafts.ts";
@@ -20,6 +21,7 @@ const SandboxSwitches = gondolinPlugin.thingValue(SandboxToolsKind, "switches", 
 export default defineFacet((host) => {
 	serveToolSwitches(host, SandboxToolsKind, SANDBOX_SWITCHES, SandboxSwitches);
 	serveStore(host);
+	serveBases(host);
 	serveRuntime(host);
 	serveSandbox(host);
 	serveTargets(host);

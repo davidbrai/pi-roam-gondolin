@@ -73,7 +73,9 @@ export function isStaticElf(file: string): boolean {
  * guest sees exactly that file and nothing beside it; copied again only when its contents changed.
  */
 export async function stagedDaemon(file: string, folder: string): Promise<string> {
-	await mkdir(folder, { recursive: true, mode: 0o700 });
+	await mkdir(folder, { recursive: true });
+	// The guest sees this mode: a sandbox's account needn't be root (`base.ts`). The folder's parents stay the host's.
+	await chmod(folder, 0o755);
 	const target = join(folder, "pi-env");
 	const wanted = hashOf(await readFile(file));
 	const there = await stat(target).catch(() => undefined);

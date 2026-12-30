@@ -12,6 +12,7 @@
 		"url": "git+https://github.com/badlogic/pi-roam-gondolin.git"
 	},
 	"exports": {
+		"./base": "./base.ts",
 		"./contract": "./contract.ts"
 	},
 	"engines": {
